@@ -96,18 +96,93 @@ public class Renderer
         var pdfDocument = new PdfDocument();
         if (_documentProperties != null)
         {
-            pdfDocument.Info.Author = _documentProperties.Author;
-            pdfDocument.Info.Subject = _documentProperties.Subject;
-            pdfDocument.Info.Title = _documentProperties.Title;
-            pdfDocument.Info.Creator = _documentProperties.Creator;
+            ApplyProperties(pdfDocument, _documentProperties);
         }
 
+        // After the properties: encryption raises a version that is too old for it. A version set after the
+        // encryption would contradict it (an AES-256 document claiming to be PDF 1.4).
         if (Security != null)
         {
             ApplySecurity(pdfDocument, Security);
         }
 
         return pdfDocument;
+    }
+
+    private static void ApplyProperties(PdfDocument pdfDocument, DocumentProperties properties)
+    {
+        pdfDocument.Info.Author = properties.Author;
+        pdfDocument.Info.Subject = properties.Subject;
+        pdfDocument.Info.Title = properties.Title;
+        pdfDocument.Info.Creator = properties.Creator;
+
+        if (properties.Keywords != null)
+        {
+            pdfDocument.Info.Keywords = properties.Keywords;
+        }
+
+        if (properties.Language != null)
+        {
+            pdfDocument.Language = properties.Language;
+        }
+
+        if (properties.PageLayout != null)
+        {
+            pdfDocument.PageLayout = properties.PageLayout.Value switch
+            {
+                DocumentPageLayout.SinglePage => PdfPageLayout.SinglePage,
+                DocumentPageLayout.OneColumn => PdfPageLayout.OneColumn,
+                DocumentPageLayout.TwoColumnLeft => PdfPageLayout.TwoColumnLeft,
+                DocumentPageLayout.TwoColumnRight => PdfPageLayout.TwoColumnRight,
+                DocumentPageLayout.TwoPageLeft => PdfPageLayout.TwoPageLeft,
+                DocumentPageLayout.TwoPageRight => PdfPageLayout.TwoPageRight,
+                _ => throw new ArgumentOutOfRangeException(nameof(properties), properties.PageLayout, "Unknown page layout.")
+            };
+        }
+
+        if (properties.PageMode != null)
+        {
+            pdfDocument.PageMode = properties.PageMode.Value switch
+            {
+                DocumentPageMode.None => PdfPageMode.UseNone,
+                DocumentPageMode.Bookmarks => PdfPageMode.UseOutlines,
+                DocumentPageMode.Thumbnails => PdfPageMode.UseThumbs,
+                DocumentPageMode.FullScreen => PdfPageMode.FullScreen,
+                DocumentPageMode.Layers => PdfPageMode.UseOC,
+                DocumentPageMode.Attachments => PdfPageMode.UseAttachments,
+                _ => throw new ArgumentOutOfRangeException(nameof(properties), properties.PageMode, "Unknown page mode.")
+            };
+        }
+
+        if (properties.ViewerPreferences != null)
+        {
+            ApplyViewerPreferences(pdfDocument.ViewerPreferences, properties.ViewerPreferences);
+        }
+
+        if (properties.Version != null)
+        {
+            pdfDocument.Version = properties.Version.Value;
+        }
+    }
+
+    private static void ApplyViewerPreferences(PdfViewerPreferences target, DocumentViewerPreferences preferences)
+    {
+        target.HideToolbar = preferences.HideToolbar;
+        target.HideMenubar = preferences.HideMenuBar;
+        target.HideWindowUI = preferences.HideWindowUI;
+        target.FitWindow = preferences.FitWindow;
+        target.CenterWindow = preferences.CenterWindow;
+        target.DisplayDocTitle = preferences.DisplayDocumentTitle;
+
+        if (preferences.ReadingDirection != null)
+        {
+            target.Direction = preferences.ReadingDirection.Value switch
+            {
+                DocumentReadingDirection.LeftToRight => PdfReadingDirection.LeftToRight,
+                DocumentReadingDirection.RightToLeft => PdfReadingDirection.RightToLeft,
+                _ => throw new ArgumentOutOfRangeException(nameof(preferences), preferences.ReadingDirection, "Unknown reading direction.")
+            };
+        }
     }
 
     private static void ApplySecurity(PdfDocument pdfDocument, DocumentSecurity security)
