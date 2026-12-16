@@ -47,7 +47,7 @@ public class Null_safety_Tests
     public void A_table_column_without_a_required_attribute_names_the_attribute(string attribute)
     {
         //Arrange
-        var xme = new TableColumn("A", "2cm", Table.WidthMode.Specific, Table.Alignment.Left, null).ToXme();
+        var xme = new TableColumn { DisplayName = "A", Width = "2cm", WidthMode = Table.WidthMode.Specific }.ToXme();
         xme.RemoveAttribute(attribute);
 
         //Act

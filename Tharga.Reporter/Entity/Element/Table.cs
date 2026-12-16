@@ -510,7 +510,17 @@ public class Table : MultiPageAreaElement
         WidthMode widthMode = WidthMode.Auto, Alignment alignment = Alignment.Left,
         string hideValue = null)
     {
-        Columns.Add(displayFormat, new TableColumn(displayName, width, widthMode, alignment, hideValue));
+        var column = new TableColumn
+        {
+            DisplayName = displayName,
+            Width = width,
+            WidthMode = widthMode,
+            Align = alignment,
+            HideValue = hideValue
+        };
+        column.Validate();
+
+        Columns.Add(displayFormat, column);
     }
 
     internal override XmlElement ToXme()

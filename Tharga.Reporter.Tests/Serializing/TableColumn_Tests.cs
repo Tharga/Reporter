@@ -12,7 +12,7 @@ public class TableColumn_Tests
     public void TableColumn_with_all_properties_set()
     {
         //Arrange
-        var column = new TableColumn("A", "2cm", Table.WidthMode.Specific, Table.Alignment.Left, "***");
+        var column = new TableColumn { DisplayName = "A", Width = "2cm", WidthMode = Table.WidthMode.Specific, Align = Table.Alignment.Left, HideValue = "***" };
         var xme = column.ToXme();
 
         //Act
@@ -25,5 +25,15 @@ public class TableColumn_Tests
         other.HideValue.Should().Be("***");
         other.WidthMode.Should().Be(Table.WidthMode.Specific);
         other.ToXme().OuterXml.Should().Be(xme.OuterXml);
+    }
+
+    [Fact]
+    public void A_column_with_a_specific_width_mode_needs_a_width()
+    {
+        //Act
+        var act = () => new Table().AddColumn("{A}", "A", widthMode: Table.WidthMode.Specific);
+
+        //Assert
+        act.Should().Throw<InvalidOperationException>().WithMessage("*width*");
     }
 }

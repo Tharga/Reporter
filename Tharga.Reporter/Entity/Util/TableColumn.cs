@@ -6,22 +6,16 @@ namespace Tharga.Reporter.Entity.Util;
 
 internal class TableColumn
 {
-    internal TableColumn(string displayName, UnitValue? width, Table.WidthMode widthMode, Table.Alignment align, string hideValue)
+    public string DisplayName { get; init; }
+    public UnitValue? Width { get; init; }
+    public Table.WidthMode WidthMode { get; init; } = Table.WidthMode.Auto;
+    public Table.Alignment Align { get; init; } = Table.Alignment.Left;
+    public string HideValue { get; init; }
+
+    internal void Validate()
     {
-        if (width == null && widthMode == Table.WidthMode.Specific) throw new InvalidOperationException("When not assigning a specific value for width the width mode cannot be set to specific.");
-
-        DisplayName = displayName;
-        Width = width;
-        WidthMode = widthMode;
-        Align = align;
-        HideValue = hideValue;
+        if (Width == null && WidthMode == Table.WidthMode.Specific) throw new InvalidOperationException("When not assigning a specific value for width the width mode cannot be set to specific.");
     }
-
-    public string DisplayName { get; }
-    public UnitValue? Width { get; }
-    public Table.WidthMode WidthMode { get; }
-    public Table.Alignment Align { get; }
-    public string HideValue { get; }
 
     internal XmlElement ToXme()
     {
@@ -64,7 +58,15 @@ internal class TableColumn
 
         var widthMode = (Table.WidthMode)Enum.Parse(typeof(Table.WidthMode), GetRequiredAttribute(xme, "WidthMode"));
 
-        var tableColumn = new TableColumn(displayName, width, widthMode, align, hideValue);
+        var tableColumn = new TableColumn
+        {
+            DisplayName = displayName,
+            Width = width,
+            WidthMode = widthMode,
+            Align = align,
+            HideValue = hideValue
+        };
+        tableColumn.Validate();
         return tableColumn;
     }
 

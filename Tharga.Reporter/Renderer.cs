@@ -5,6 +5,7 @@ using System.Text;
 using PdfSharp;
 using Tharga.Reporter.Entity;
 using Tharga.Reporter.Entity.Area;
+using Tharga.Reporter.Extensions;
 using Tharga.Reporter.Fonts;
 using Tharga.Reporter.Entity.Element.Base;
 using Tharga.Reporter.Entity.Util;
