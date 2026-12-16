@@ -98,17 +98,48 @@ threads at the same time.
 
 ## DocumentProperties
 
-PDF metadata seen by the reader:
+The PDF's metadata, and how a reader opens it. Pass it to the renderer as `documentProperties`:
 
 ```csharp
 var props = new DocumentProperties
 {
-    Title   = "Invoice INV-00042",
-    Author  = "Acme Corp",
-    Subject = "Customer invoice",
-    Creator = "MyApp 1.2.0"
+    Title    = "Invoice INV-00042",
+    Author   = "Acme Corp",
+    Subject  = "Customer invoice",
+    Creator  = "MyApp 1.2.0",
+    Keywords = "invoice, 2026",
+    Language = "sv-SE",
+    PageLayout = DocumentPageLayout.TwoPageRight,
+    PageMode   = DocumentPageMode.Bookmarks,
+    ViewerPreferences = new DocumentViewerPreferences { DisplayDocumentTitle = true, FitWindow = true },
+    Version = 17
 };
+
+var pdf = new Renderer(template, data, documentProperties: props).GetPdfBinary(PageSize.A4);
 ```
+
+Every setting is optional; one left unset keeps the PDF default.
+
+- **`Title`, `Author`, `Subject`, `Creator`, `Keywords`** — metadata shown in the reader's document properties and
+  used by search.
+- **`Language`** — the language of the text, as a tag such as `sv-SE` or `en`. Screen readers use it.
+- **`PageLayout`** — how pages are arranged when the document opens: `SinglePage` (the default), `OneColumn`,
+  `TwoColumnLeft`, `TwoColumnRight`, `TwoPageLeft` or `TwoPageRight` (odd pages on the right, as a book opens).
+- **`PageMode`** — which side panel is open: `None` (the default), `Bookmarks`, `Thumbnails`, `Layers` or
+  `Attachments`, or `FullScreen`.
+- **`ViewerPreferences`** — `HideToolbar`, `HideMenuBar`, `HideWindowUI`, `FitWindow`, `CenterWindow`,
+  `DisplayDocumentTitle` (the title bar shows `Title` instead of the file name) and `ReadingDirection`
+  (`LeftToRight` or `RightToLeft`). These are requests to the reader: desktop readers such as Acrobat honour most
+  of them, browsers and mobile readers often ignore them.
+- **`Version`** — the PDF version as ten times the version number: `14` is PDF 1.4, `17` is PDF 1.7 (the default),
+  `20` is PDF 2.0. Only 12 to 17 and 20 are accepted. Encryption set with `Security` raises a version that is too
+  old for it: `Aes128` needs PDF 1.6 and `Aes256` needs PDF 2.0.
+
+`Title`, `Author`, `Subject` and `Creator` can be changed after the object is created; the other settings are
+set when it is created.
+
+> **New in 3.3:** `Keywords`, `Language`, `PageLayout`, `PageMode`, `ViewerPreferences` and `Version`. Before,
+> only the four metadata fields could be set.
 
 ## Document security
 

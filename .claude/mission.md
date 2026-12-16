@@ -1,5 +1,7 @@
 # Mission: Tharga.Reporter
 
+- **CI**: GitHub Actions
+
 ## External References
 - **Shared instructions**: `$DOC_ROOT/Tharga/shared-instructions.md`
 - **Plan directory**: `$DOC_ROOT/Tharga/plans/Toolkit/Reporter`
