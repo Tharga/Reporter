@@ -31,6 +31,7 @@ internal static class Converter
         {
             case "": //Raw
             case "px":
+            case "pt":
                 return UnitValue.EUnit.Point;
             case "%": //Relative to parent area
                 return UnitValue.EUnit.Percentage;

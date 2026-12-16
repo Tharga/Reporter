@@ -10,12 +10,20 @@ Single-line text. Doesn't wrap — anything that exceeds the bounds is clipped.
 section.Pane.ElementList.Add(new Text
 {
     Value = "Invoice {InvoiceNumber}",
-    FontSize = "14pt",
+    Font = new Font { Size = 14 },
     TextAlignment = TextBase.Alignment.Right
 });
 ```
 
+`TextBase` is in the namespace `Tharga.Reporter.Entity.Element.Base`.
+
 `Value` supports the `{Key}` placeholder syntax — see [Data and rendering](data-and-rendering.md). The `HideValue` property suppresses output when a referenced data key is empty — useful for optional headers.
+
+Spaces at the end of `Value` are part of the text. They are not visible, and right-aligned text is aligned without them,
+but they keep words apart when a line is drawn as several `Text` elements and someone copies or searches the PDF.
+
+> **Changed in 3.4:** `Text` and `TextBox` used to drop the spaces at the end, so `"Choose "` followed by `"YouTube"`
+> was copied as `ChooseYouTube`.
 
 ## TextBox
 
@@ -118,6 +126,9 @@ section.Pane.ElementList.Add(new Rectangle
 
 Set only `BorderColor` for outline, only `BackgroundColor` for solid fill, or both.
 
+`Color` is in the namespace `System.Drawing`, which has a `Rectangle` too. When a file imports both namespaces, say which
+one you mean: `using Rectangle = Tharga.Reporter.Entity.Element.Rectangle;`.
+
 > **Changed in 3.1:** the border used to be drawn black whatever `BorderColor` said, and any
 > `BackgroundColor` filled the rectangle solid black.
 
@@ -128,20 +139,23 @@ Renders tabular data from a `DocumentDataTable`. Tables grow across pages and su
 ```csharp
 var table = new Table
 {
-    Width = "100%",
-    DataTableName = "InvoiceLines",
-    Columns =
-    {
-        new TableColumn { Title = "Item",  ColumnName = "Item",  Width = "60%" },
-        new TableColumn { Title = "Qty",   ColumnName = "Qty",   Width = "20%", HeaderAlignment = Table.Alignment.Right, ContentAlignment = Table.Alignment.Right },
-        new TableColumn { Title = "Price", ColumnName = "Price", Width = "20%", HeaderAlignment = Table.Alignment.Right, ContentAlignment = Table.Alignment.Right },
-    }
+    Name = "InvoiceLines",
+    Width = "100%"
 };
+table.AddColumn("{Item}",  "Item",  "60%");
+table.AddColumn("{Qty}",   "Qty",   "20%", alignment: Table.Alignment.Right);
+table.AddColumn("{Price}", "Price", "20%", alignment: Table.Alignment.Right);
 
 section.Pane.ElementList.Add(table);
 ```
 
-The matching table data goes onto the `DocumentData` — see [Data and rendering](data-and-rendering.md).
+`Name` is the name of the `DocumentDataTable` that holds the rows — see [Data and rendering](data-and-rendering.md).
+
+`AddColumn` takes the content of the cells, the header, and the width. The content is text with placeholders for the
+values of the row, so one column can combine several: `"{Qty} x {Price}"`. The alignment applies to both the header and
+the cells. A column grows when its header or a cell is wider than the width you give it. With `Table.WidthMode.Spring`
+a column needs no width and takes the space the other columns leave. With `hideValue` a cell is left empty when its
+content is that value, and the whole column is left out when that goes for every row.
 
 Header, content and group rows are drawn in the colours of `HeaderFont`, `ContentFont` and `GroupFont`. The header
 area, the content area and each group row can each have a border colour (`HeaderBorderColor`, `ContentBorderColor`,

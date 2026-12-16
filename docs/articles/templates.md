@@ -52,7 +52,7 @@ section.Pane.ElementList.Add(new TextBox
 });
 
 section.Footer.Height = "1cm";
-section.Footer.ElementList.Add(new Text { Value = "Page {Page} of {TotalPages}" });
+section.Footer.ElementList.Add(new Text { Value = "Page {PageNumber} of {TotalPages}" });
 ```
 
 ## Margins
@@ -79,8 +79,8 @@ Positions and sizes are strings parsed by `UnitValue`:
 |---|---|
 | `cm` | centimetres |
 | `mm` | millimetres |
-| `pt` | points (1/72 inch) |
-| `in` | inches |
+| `in`, `inch` | inches |
+| `pt`, `px`, or no suffix | points (1/72 inch) |
 | `%` | percentage of the parent area's width or height |
 
 So `Left = "50%"` means halfway across the parent area, and `Width = "100%"` fills it.
@@ -90,6 +90,8 @@ A decimal value may be written with a point or a comma: `"2.5mm"` and `"2,5mm"` 
 > **Changed in 3.1:** a comma used to be read with the culture of the machine, so `"2,5mm"` was 25 mm on a machine
 > whose decimal separator is a point.
 
+> **New in 3.4:** the `pt` suffix. Before, it was documented but not accepted.
+
 ## Default font
 
 Set `Section.DefaultFont` to provide a fallback for all text elements in that section:
@@ -97,8 +99,8 @@ Set `Section.DefaultFont` to provide a fallback for all text elements in that se
 ```csharp
 section.DefaultFont = new Font
 {
-    Name = "Arial",
-    Size = "12pt",
+    FontName = "Arial",
+    Size = 12,
     Color = Color.Black
 };
 ```
