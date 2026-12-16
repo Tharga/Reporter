@@ -16,7 +16,7 @@
 		<PackageReference Include="AwesomeAssertions" Version="9.6.0" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 		<PackageReference Include="Moq" Version="4.21.0" />
-		<PackageReference Include="Tharga.Test.Toolkit" Version="1.18.1" />
+		<PackageReference Include="Tharga.Test.Toolkit" Version="1.18.2" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
