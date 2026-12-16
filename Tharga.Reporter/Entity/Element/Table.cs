@@ -502,8 +502,8 @@ public class Table : MultiPageAreaElement
 
     private string GetValue(string input, Dictionary<string, string> row)
     {
-        var result = input.ParseValue(row);
-        return result;
+        // Data is often padded with spaces. They would widen the column, shift right aligned cells, and hide nothing that HideValue should.
+        return input.ParseValue(row)?.TrimEnd(' ');
     }
 
     public void AddColumn(string displayFormat, string displayName, UnitValue? width = null,

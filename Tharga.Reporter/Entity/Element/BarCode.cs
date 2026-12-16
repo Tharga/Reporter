@@ -106,7 +106,8 @@ public class BarCode : SinglePageAreaElement
 
     private string GetCode(IDocumentData documentData, PageNumberInfo pageNumberInfo)
     {
-        return Code.ParseValue(documentData, pageNumberInfo);
+        // A trailing space would be encoded as a character of the code.
+        return Code.ParseValue(documentData, pageNumberInfo)?.TrimEnd(' ');
     }
 
     internal override XmlElement ToXme()

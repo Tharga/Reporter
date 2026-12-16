@@ -42,7 +42,7 @@ public class Image : SinglePageAreaElement
         if (IsNotVisible(renderData)) return;
 
         var bounds = GetBounds(renderData);
-        var source = Source.ParseValue(renderData.DocumentData, null, false);
+        var source = Source.ParseValue(renderData.DocumentData, null, false)?.TrimEnd(' ');
 
         using var imageData = GetImage(source);
 

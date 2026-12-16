@@ -66,7 +66,9 @@ public abstract class TextBase : SinglePageAreaElement
         var offset = 0D;
         if (TextAlignment == Alignment.Right)
         {
-            offset = bounds.Width - textSize.Width;
+            // The visible text is aligned to the edge. Trailing spaces are drawn after it.
+            var visibleText = text.TrimEnd(' ');
+            offset = bounds.Width - (visibleText.Length == text.Length ? textSize : renderData.Graphics.MeasureString(visibleText, font, XStringFormats.TopLeft)).Width;
         }
 
         renderData.ElementBounds = new XRect(bounds.Left + offset, bounds.Y, textSize.Width, textSize.Height);

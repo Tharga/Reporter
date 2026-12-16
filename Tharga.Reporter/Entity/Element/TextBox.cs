@@ -65,14 +65,16 @@ public class TextBox : MultiPageAreaElement
         var font = new XFont(elementFont.GetName(renderData.Section), elementFont.GetSize(renderData.Section), elementFont.GetStyle(renderData.Section));
 
         var text = GetValue(renderData.DocumentData, renderData.PageNumberInfo);
-        var textSize = renderData.Graphics.MeasureString(text, font, XStringFormats.TopLeft);
+        // Trailing spaces are not visible, so they neither make the text wrap nor add a line.
+        var visibleText = text.TrimEnd(' ');
+        var textSize = renderData.Graphics.MeasureString(visibleText, font, XStringFormats.TopLeft);
 
         var top = renderData.ElementBounds.Top;
 
         if (textSize.Width > renderData.ElementBounds.Width)
         {
             //Need to set data over more than one page
-            var words = text.Split(' ');
+            var words = visibleText.Split(' ');
 
             var sb = new StringBuilder();
             var lines = new List<string>();
