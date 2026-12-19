@@ -166,7 +166,7 @@ public class Table_Tests
     {
         //Arrange
         var table = new Table { Name = "TableA", Top = "2cm", Height = "5cm" };
-        table.Columns.Add("ColumnA1", new TableColumn("Column A", "2cm", Table.WidthMode.Auto, Table.Alignment.Left, string.Empty));
+        table.Columns.Add("ColumnA1", new TableColumn { DisplayName = "Column A", Width = "2cm", WidthMode = Table.WidthMode.Auto, Align = Table.Alignment.Left, HideValue = string.Empty });
         var section = new Section();
         section.Pane.ElementList.Add(table);
         var template = new Template(section);
