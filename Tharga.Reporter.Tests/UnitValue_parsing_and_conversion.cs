@@ -10,6 +10,8 @@ public class UnitValue_parsing_and_conversion
     [Theory]
     [InlineData("10", 10, UnitValue.EUnit.Point)]
     [InlineData("10px", 10, UnitValue.EUnit.Point)]
+    [InlineData("12pt", 12, UnitValue.EUnit.Point)]
+    [InlineData("12 PT", 12, UnitValue.EUnit.Point)]
     [InlineData("50%", 50, UnitValue.EUnit.Percentage)]
     [InlineData("2mm", 2, UnitValue.EUnit.Millimeter)]
     [InlineData("2cm", 2, UnitValue.EUnit.Centimeter)]
@@ -60,6 +62,7 @@ public class UnitValue_parsing_and_conversion
     [InlineData("2.54cm", 0, 72)]
     [InlineData("25.4mm", 0, 72)]
     [InlineData("10", 0, 10)]
+    [InlineData("72pt", 0, 72)]
     [InlineData("50%", 200, 100)]
     public void A_value_is_converted_to_points(string input, double total, double points)
     {
