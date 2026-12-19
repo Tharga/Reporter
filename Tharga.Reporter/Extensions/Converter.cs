@@ -78,7 +78,7 @@ internal static class Converter
             pos = parsedValue.IndexOf("{", startIndex, StringComparison.Ordinal);
         }
 
-        return parsedValue.TrimEnd(' ');
+        return KeepWrittenTrailingSpaces(value, parsedValue);
     }
 
     public static string ParseValue(this string value, IDocumentData documentData, PageNumberInfo pageNumberInfo, bool returnErrorMessage = true)
@@ -117,6 +117,12 @@ internal static class Converter
             pos = parsedValue.IndexOf("{", startIndex, StringComparison.Ordinal);
         }
 
-        return parsedValue.TrimEnd(' ');
+        return KeepWrittenTrailingSpaces(value, parsedValue);
+    }
+
+    private static string KeepWrittenTrailingSpaces(string value, string parsedValue)
+    {
+        var writtenTrailingSpaces = value.Length - value.TrimEnd(' ').Length;
+        return parsedValue.TrimEnd(' ') + new string(' ', writtenTrailingSpaces);
     }
 }

@@ -15,6 +15,7 @@ public class Rendering_Text
     public void When_rendering_text()
     {
         //Arrange
+        Tharga.Reporter.Fonts.ReporterFontResolver.EnsureInstalled();
         var text = new Text { Value = "Hello" };
         var graphicsMock = new Mock<IGraphics>(MockBehavior.Strict);
         graphicsMock.Setup(x => x.MeasureString(It.IsAny<string>(), It.IsAny<XFont>(), It.IsAny<XStringFormat>())).Returns(new XSize { Height = 1000, Width = 1000 });
@@ -28,5 +29,21 @@ public class Rendering_Text
         //Assert
         graphicsMock.Verify(x => x.DrawString("Hello", It.IsAny<XFont>(), It.IsAny<XBrush>(), It.IsAny<XRect>(), It.IsAny<XStringFormat>()), Times.Once);
         renderData.ElementBounds.Size.Should().Be(new XSize(1000, 1000));
+    }
+
+    [Fact]
+    public void Trailing_spaces_in_the_value_reach_the_page()
+    {
+        //Arrange
+        var section = new Section();
+        section.Pane.ElementList.Add(new Text { Value = "Choose " });
+        section.Pane.ElementList.Add(new Text { Value = "wisely", Left = "2cm" });
+        var graphics = new RecordingGraphicsFactory();
+
+        //Act
+        new Renderer(graphics, new Template(section)).GetPdfBinary(PdfSharp.PageSize.A4);
+
+        //Assert
+        graphics.Strings.Select(x => x.Text).Should().Contain(["Choose ", "wisely"]);
     }
 }
