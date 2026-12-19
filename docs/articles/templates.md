@@ -52,7 +52,7 @@ section.Pane.ElementList.Add(new TextBox
 });
 
 section.Footer.Height = "1cm";
-section.Footer.ElementList.Add(new Text { Value = "Page {Page} of {TotalPages}" });
+section.Footer.ElementList.Add(new Text { Value = "Page {PageNumber} of {TotalPages}" });
 ```
 
 ## Margins
@@ -79,9 +79,14 @@ Positions and sizes are strings parsed by `UnitValue`:
 |---|---|
 | `cm` | centimetres |
 | `mm` | millimetres |
-| `pt` | points (1/72 inch) |
-| `in` | inches |
+| `pt`, `px` or none | points (1/72 inch); `"12"`, `"12pt"` and `"12px"` are the same |
+| `in` or `inch` | inches |
 | `%` | percentage of the parent area's width or height |
+
+The suffix is not case sensitive. Anything else, such as `"12em"`, makes `UnitValue.Parse` throw
+`InvalidOperationException`.
+
+> **New in 3.4:** `pt`. Before, `"12pt"` threw even though this page listed it.
 
 So `Left = "50%"` means halfway across the parent area, and `Width = "100%"` fills it.
 
@@ -97,13 +102,14 @@ Set `Section.DefaultFont` to provide a fallback for all text elements in that se
 ```csharp
 section.DefaultFont = new Font
 {
-    Name = "Arial",
-    Size = "12pt",
+    FontName = "Arial",
+    Size = 12,
     Color = Color.Black
 };
 ```
 
-Individual elements can override by setting their own `Font` property. Text is drawn in the font's `Color`.
+`FontName` is the font family and `Size` is a whole number of points. Individual elements can override by setting
+their own `Font` property. Text is drawn in the font's `Color`.
 
 ## Font classes
 

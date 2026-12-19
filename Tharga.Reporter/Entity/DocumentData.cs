@@ -5,6 +5,9 @@ namespace Tharga.Reporter.Entity;
 
 public class DocumentData : IDocumentData
 {
+    private const string KeyedElementName = "Item";
+    private const string KeyAttributeName = "Key";
+
     private readonly Dictionary<string, string> _data = new();
     private readonly List<DocumentDataTable> _dataTable = new();
 
@@ -45,9 +48,7 @@ public class DocumentData : IDocumentData
         xmeList.AppendChild(xmeItemList);
         foreach (var item in _data)
         {
-            var xme = xmd.CreateElement(item.Key);
-            xme.InnerText = item.Value;
-            xmeItemList.AppendChild(xme);
+            xmeItemList.AppendChild(CreateKeyedElement(xmd, item.Key, item.Value));
         }
 
         foreach (var table in _dataTable)
@@ -65,9 +66,7 @@ public class DocumentData : IDocumentData
                     var rowData = row as DocumentDataTableData;
                     foreach (var col in rowData.Columns)
                     {
-                        var xmeCol = xmd.CreateElement(col.Key);
-                        xmeCol.InnerText = col.Value;
-                        xmeRow.AppendChild(xmeCol);
+                        xmeRow.AppendChild(CreateKeyedElement(xmd, col.Key, col.Value));
                     }
                 }
                 else if (row is DocumentDataTableGroup)
@@ -92,30 +91,35 @@ public class DocumentData : IDocumentData
     {
         var documentData = new DocumentData();
 
-        if (xmd.GetElementsByTagName("Data")[0] is { } data)
+        var root = FindRoot(xmd);
+        if (root == null)
         {
-            foreach (XmlNode node in data)
+            return documentData;
+        }
+
+        foreach (var data in ChildElements(root, "Data"))
+        {
+            foreach (var node in ChildElements(data))
             {
-                documentData.Add(node.Name, node.InnerText);
+                documentData.Add(GetKey(node), node.InnerText);
             }
         }
 
-        var tables = xmd.GetElementsByTagName("Table");
-        foreach (XmlElement table in tables)
+        foreach (var table in ChildElements(root, "Table"))
         {
             var tableName = table.GetAttribute("Name");
             var t = new DocumentDataTable(tableName);
             documentData.Add(t);
-            foreach (XmlElement row in table.ChildNodes)
+            foreach (var row in ChildElements(table))
             {
                 switch (row.Name)
                 {
                     case "Row":
                         var rw = new Dictionary<string, string>();
                         t.Rows.Add(new DocumentDataTableData(rw));
-                        foreach (XmlElement col in row)
+                        foreach (var col in ChildElements(row))
                         {
-                            rw.Add(col.Name, col.InnerText);
+                            rw.Add(GetKey(col), col.InnerText);
                         }
 
                         break;
@@ -129,5 +133,60 @@ public class DocumentData : IDocumentData
         }
 
         return documentData;
+    }
+
+    private static XmlElement CreateKeyedElement(XmlDocument xmd, string key, string value)
+    {
+        XmlElement xme;
+        if (IsElementName(key))
+        {
+            xme = xmd.CreateElement(key);
+        }
+        else
+        {
+            xme = xmd.CreateElement(KeyedElementName);
+            xme.SetAttribute(KeyAttributeName, key);
+        }
+
+        xme.InnerText = value;
+        return xme;
+    }
+
+    private static bool IsElementName(string key)
+    {
+        if (string.IsNullOrEmpty(key) || key == KeyedElementName)
+        {
+            return false;
+        }
+
+        try
+        {
+            XmlConvert.VerifyNCName(key);
+            return true;
+        }
+        catch (XmlException)
+        {
+            return false;
+        }
+    }
+
+    private static string GetKey(XmlElement xme)
+    {
+        return xme.Name == KeyedElementName && xme.HasAttribute(KeyAttributeName) ? xme.GetAttribute(KeyAttributeName) : xme.Name;
+    }
+
+    private static XmlElement FindRoot(XmlDocument xmd)
+    {
+        if (xmd.DocumentElement?.Name == "DocumentData")
+        {
+            return xmd.DocumentElement;
+        }
+
+        return xmd.GetElementsByTagName("DocumentData").OfType<XmlElement>().FirstOrDefault() ?? xmd.DocumentElement;
+    }
+
+    private static IEnumerable<XmlElement> ChildElements(XmlElement parent, string name = null)
+    {
+        return parent.ChildNodes.OfType<XmlElement>().Where(x => name == null || x.Name == name);
     }
 }

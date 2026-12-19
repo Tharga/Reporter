@@ -8,6 +8,7 @@ using Tharga.Reporter.Entity.Area;
 using Tharga.Reporter.Fonts;
 using Tharga.Reporter.Entity.Element.Base;
 using Tharga.Reporter.Entity.Util;
+using Tharga.Reporter.Extensions;
 using Tharga.Reporter.Interface;
 using Section = Tharga.Reporter.Entity.Section;
 

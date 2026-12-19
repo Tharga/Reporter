@@ -49,7 +49,8 @@
 
 	<ItemGroup>
 		<PackageReference Include="ZXing.Net" Version="0.16.11" />
-		<PackageReference Include="PDFsharp" Version="6.2.4" />
+		<!-- Held below 6.5: PDFsharp 6.5.0 moved from MIT to AGPL-3.0-only and throws PdfSharpLicenseException on every new PdfDocument() without a licence call. The upper bound makes a consumer who takes 6.5 get a restore warning (NU1608) instead of a runtime failure. See https://github.com/Tharga/Reporter/issues/27 -->
+		<PackageReference Include="PDFsharp" Version="[6.2.4, 6.5.0)" />
 		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

@@ -27,7 +27,7 @@ public class Text : TextBase
     {
         if (!string.IsNullOrEmpty(HideValue))
         {
-            var result = documentData.Get(HideValue);
+            var result = documentData?.Get(HideValue);
             if (string.IsNullOrEmpty(result))
             {
                 return string.Empty;

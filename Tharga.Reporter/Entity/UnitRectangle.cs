@@ -1,4 +1,5 @@
 using System.Xml;
+using Tharga.Reporter.Extensions;
 
 namespace Tharga.Reporter.Entity;
 

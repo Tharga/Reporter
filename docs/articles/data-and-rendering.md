@@ -16,8 +16,9 @@ Any text element whose `Value` contains `{Key}` tokens will have those tokens re
 
 ```csharp
 section.Pane.ElementList.Add(new Text { Value = "Invoice {InvoiceNumber}" });
-// renders as: "Invoice INV-00042"
 ```
+
+This draws `Invoice INV-00042`.
 
 Pass the data to the `Renderer`:
 
@@ -25,7 +26,9 @@ Pass the data to the `Renderer`:
 var pdf = new Renderer(template, data).GetPdfBinary(PageSize.A4);
 ```
 
-If a placeholder references an unknown key, it renders empty. Use `Text.HideValue` to suppress an entire element when a particular key is empty.
+If a placeholder references a key that is not in the data, `Text` and `TextBox` draw `[Data 'Key' is missing]` in its
+place, so the gap is visible in the PDF; only an `Image` whose `Source` names a missing key gets an empty source. Use
+`Text.HideValue` to suppress an entire element when a particular key is empty.
 
 A `{` with no closing `}` after it is not a placeholder and is drawn as it is.
 
@@ -37,15 +40,14 @@ The renderer fills these automatically — you don't need to add them to `Docume
 
 | Token | Resolves to |
 |---|---|
-| `{Page}` | Current page number |
+| `{PageNumber}` | Current page number |
 | `{TotalPages}` | Total pages in the document |
-| `{Section}` | Current section name |
 
-So `"Page {Page} of {TotalPages}"` produces `"Page 1 of 3"`.
+So `"Page {PageNumber} of {TotalPages}"` produces `"Page 1 of 3"`. There is no placeholder for the section name.
 
 ## Table data
 
-For `Table` elements, add a `DocumentDataTable` with the same name as the table's `DataTableName`:
+For `Table` elements, add a `DocumentDataTable` with the same name as the table's `Name`:
 
 ```csharp
 var lines = new DocumentDataTable("InvoiceLines");
@@ -62,7 +64,8 @@ var data = new DocumentData();
 data.Add(lines);
 ```
 
-Each `DocumentDataTableData` becomes a row; the dictionary keys must match the `ColumnName` on each `TableColumn` you defined.
+Each `DocumentDataTableData` becomes a row. Its dictionary keys are what the `{Key}` placeholders in each column's
+display format refer to — the first argument of `Table.AddColumn`, see [Elements](elements.md#table).
 
 For visual grouping, use `DocumentDataTableGroup` between data rows — it renders as a styled separator with its `Content` as the label.
 
@@ -207,23 +210,16 @@ var section = new Section
 };
 
 section.Header.Height = "2cm";
-section.Header.ElementList.Add(new Text { Value = "Invoice {InvoiceNumber}", FontSize = "18pt" });
+section.Header.ElementList.Add(new Text { Value = "Invoice {InvoiceNumber}", Font = { Size = 18 } });
 
-var table = new Table
-{
-    Width = "100%",
-    DataTableName = "Lines",
-    Columns =
-    {
-        new TableColumn { Title = "Item",  ColumnName = "Item",  Width = "60%" },
-        new TableColumn { Title = "Qty",   ColumnName = "Qty",   Width = "20%" },
-        new TableColumn { Title = "Price", ColumnName = "Price", Width = "20%" },
-    }
-};
+var table = new Table { Name = "Lines", Width = "100%" };
+table.AddColumn("{Item}", "Item", widthMode: Table.WidthMode.Spring);
+table.AddColumn("{Qty}", "Qty", "2cm", alignment: Table.Alignment.Right);
+table.AddColumn("{Price}", "Price", "3cm", alignment: Table.Alignment.Right);
 section.Pane.ElementList.Add(table);
 
 section.Footer.Height = "1cm";
-section.Footer.ElementList.Add(new Text { Value = "Page {Page} of {TotalPages}" });
+section.Footer.ElementList.Add(new Text { Value = "Page {PageNumber} of {TotalPages}" });
 
 var data = new DocumentData();
 data.Add("InvoiceNumber", "INV-00042");

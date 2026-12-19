@@ -11,4 +11,4 @@ A .NET library for building and rendering PDF documents from declarative templat
 
 Targets .NET 10 and .NET 11 (`net10.0` and `net11.0`). Runs on Windows, Linux and macOS — rendering uses no platform graphics library.
 
-Upgrading from 2.x? See [Upgrading to 3.0](https://reporter.tharga.net/articles/upgrading-to-3.html). Upgrading from 3.0? See [Upgrading to 3.1](https://reporter.tharga.net/articles/upgrading-to-3.1.html): PDFs are no longer encrypted by default, and colours, font classes and line thickness are now drawn.
+Upgrading from 2.x? See [Upgrading to 3.0](https://reporter.tharga.net/articles/upgrading-to-3.html). Upgrading from 3.0? See [Upgrading to 3.1](https://reporter.tharga.net/articles/upgrading-to-3.1.html): PDFs are no longer encrypted by default, and colours, font classes and line thickness are now drawn. Upgrading from 3.3? See [Upgrading to 3.4](https://reporter.tharga.net/articles/upgrading-to-3.4.html): trailing spaces in text values are now drawn, and PDFsharp is held below its AGPL release 6.5.

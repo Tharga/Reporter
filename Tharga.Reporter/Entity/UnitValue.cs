@@ -1,7 +1,5 @@
 using System.Diagnostics;
 using System.Globalization;
-using System.Text.RegularExpressions;
-using PdfSharp.Drawing;
 using Tharga.Reporter.Extensions;
 
 namespace Tharga.Reporter.Entity;
@@ -29,24 +27,6 @@ public struct UnitValue : IEquatable<UnitValue>
         Unit = unit;
     }
 
-    private UnitValue(string s)
-    {
-        //Cut numbers to the left, from unit to the riht
-        var regex = new Regex("([-]|[.,]|[-.,]|[0-9])[0-9]*[.,]*[0-9]*");
-        var collection = regex.Matches(s);
-
-        if (collection.Count != 1) throw new InvalidOperationException(string.Format("Cannot parse {0}.", s));
-        if (collection[0].Index != 0) throw new InvalidOperationException(string.Format("Cannot parse {0}.", s));
-
-        //Get the value part
-        var value = s.Substring(0, collection[0].Length).Replace(',', '.');
-        if (!double.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var d)) throw new InvalidOperationException(string.Format("Cannot parse {0} to a double.", value));
-        Value = d;
-
-        //Get the unit part
-        Unit = s.Substring(collection[0].Length).ToUnit();
-    }
-
     #endregion
 
     #region Factory
@@ -56,7 +36,7 @@ public struct UnitValue : IEquatable<UnitValue>
         result = new UnitValue(0, EUnit.Point);
         try
         {
-            result = new UnitValue(s);
+            result = s.ToUnitValue();
             return true;
         }
         catch (InvalidOperationException exp)
@@ -68,7 +48,7 @@ public struct UnitValue : IEquatable<UnitValue>
 
     public static UnitValue Parse(string s)
     {
-        return new UnitValue(s);
+        return s.ToUnitValue();
     }
 
     #endregion
@@ -95,33 +75,6 @@ public struct UnitValue : IEquatable<UnitValue>
     public new string ToString()
     {
         return string.Format("{0}{1}", Value.ToString("0.####").Replace(CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator, "."), Unit.ToShortString());
-    }
-
-    internal double GetXUnitValue(double totalValue)
-    {
-        XUnit value;
-        switch (Unit)
-        {
-            case EUnit.Millimeter:
-                value = new XUnit(Value, XGraphicsUnit.Millimeter);
-                break;
-            case EUnit.Centimeter:
-                value = new XUnit(Value, XGraphicsUnit.Centimeter);
-                break;
-            case EUnit.Inch:
-                value = new XUnit(Value, XGraphicsUnit.Inch);
-                break;
-            case EUnit.Percentage:
-                //Calculate the actual value, using provided total value
-                return Value / 100 * totalValue;
-            case EUnit.Point:
-                return Value;
-            default:
-                throw new InvalidOperationException(string.Format("Unknown unit {0}", Unit));
-        }
-
-        value.ConvertType(XGraphicsUnit.Point);
-        return value.Value;
     }
 
     #region Operators
