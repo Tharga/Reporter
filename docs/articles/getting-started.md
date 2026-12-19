@@ -2,7 +2,7 @@
 
 ## Install
 
-For a typical .NET 8 / 9 / 10 application:
+For a .NET 10 or .NET 11 application:
 
 ```
 dotnet add package Tharga.Reporter
@@ -53,7 +53,6 @@ File.WriteAllBytes("hello.pdf", pdfBytes);
 `Section` exposes a `Margin`, a `Header`, a `Pane`, and a `Footer`. Each of the three areas has an `ElementList`:
 
 ```csharp
-using System.Drawing;
 using PdfSharp;
 using Tharga.Reporter;
 using Tharga.Reporter.Entity;
@@ -64,17 +63,17 @@ var section = new Section
     Margin = new UnitRectangle { Left = "1cm", Top = "2cm", Right = "1cm", Bottom = "2cm" }
 };
 section.Header.Height = "2cm";
-section.Header.ElementList.Add(new Text { Value = "Invoice", FontSize = "18pt" });
+section.Header.ElementList.Add(new Text { Value = "Invoice", Font = { Size = 18 } });
 
 section.Pane.ElementList.Add(new Text { Value = "Body content here." });
 
 section.Footer.Height = "1cm";
-section.Footer.ElementList.Add(new Text { Value = "Page {Page} of {TotalPages}" });
+section.Footer.ElementList.Add(new Text { Value = "Page {PageNumber} of {TotalPages}" });
 
 var pdf = new Renderer(new Template(section)).GetPdfBinary(PageSize.A4);
 ```
 
-Units accept `cm`, `mm`, `pt`, `in`, and `%` (relative to the parent area). The `{Page}` and `{TotalPages}` tokens are built-in placeholders filled by the renderer.
+Units accept `cm`, `mm`, `in`, `pt` (points, also used when no unit is given) and `%` (relative to the parent area). See [Units](templates.md#units). The `{PageNumber}` and `{TotalPages}` tokens are built-in placeholders filled by the renderer. A font size is a number of points, set on the element's `Font`.
 
 ## Next steps
 
